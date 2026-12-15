@@ -4,6 +4,7 @@
 use crate::plan::PlannedEvent;
 use crate::privacy::{AxNode, CapturePlan, ProcessProbe, TargetBinding, WindowInfo};
 use crate::protocol::{AxElement, DisplayInfo, Mode};
+use crate::safety::UserEvent;
 
 /// One encoded frame.
 #[derive(Debug, Clone)]
@@ -53,10 +54,20 @@ pub trait Input {
     fn post(&mut self, events: &[PlannedEvent], mode: Mode, target: Option<TargetBinding>) -> Result<&'static str, String>;
 }
 
+/// The user's own keyboard and mouse, watched so Esc twice stops everything
+/// and touching the mouse or keyboard pauses the agent.
+/// Windows: low-level keyboard and mouse hooks. Linux: XInput2 or libinput.
+pub trait UserMonitor {
+    /// Events seen since the last call, oldest first.
+    fn poll(&mut self) -> Vec<UserEvent>;
+}
+
 /// Every OS seam a client needs, boxed so the session is OS-neutral.
 pub struct Backends {
     pub capture: Box<dyn Capture>,
     pub ax: Box<dyn Accessibility>,
     pub input: Box<dyn Input>,
     pub probe: Box<dyn ProcessProbe>,
+    /// None when the client cannot watch user input (fakes, tests).
+    pub monitor: Option<Box<dyn UserMonitor>>,
 }

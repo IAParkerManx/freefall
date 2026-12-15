@@ -110,8 +110,16 @@ fn buttons(b: Button) -> (u32, u32) {
 }
 
 /// Planned events to SendInput records. Keys that need the target's layout
-/// are refused here; the real backend resolves them first.
+/// are refused here; the real backend resolves them first with
+/// [`records_with_layout`].
 pub fn records(events: &[PlannedEvent], screen: VirtualScreen) -> Result<Vec<Record>, String> {
+    records_with_layout(events, screen, &|_| None)
+}
+
+/// [`records`], with `layout` giving the virtual key of a punctuation
+/// character in the foreground window's keyboard layout (VkKeyScanExW), or
+/// None when the layout has no such key or it needs extra modifiers.
+pub fn records_with_layout(events: &[PlannedEvent], screen: VirtualScreen, layout: &dyn Fn(char) -> Option<u16>) -> Result<Vec<Record>, String> {
     let mut out = Vec::new();
     for e in events {
         match e {
@@ -139,7 +147,7 @@ pub fn records(events: &[PlannedEvent], screen: VirtualScreen) -> Result<Vec<Rec
             PlannedEvent::KeyDown { key } | PlannedEvent::KeyUp { key } => {
                 let vk = match virtual_key(key)? {
                     Vk::Code(vk) => vk,
-                    Vk::NeedsLayout(c) => return Err(format!("key {c:?} needs the target's keyboard layout")),
+                    Vk::NeedsLayout(c) => layout(c).ok_or(format!("key {c:?} needs the target's keyboard layout"))?,
                 };
                 let mut flags = if is_extended(key) { KEYEVENTF_EXTENDEDKEY } else { 0 };
                 if matches!(e, PlannedEvent::KeyUp { .. }) {
@@ -209,5 +217,10 @@ mod tests {
         }
         assert_eq!(records(&ev(PlannedEvent::Scroll { dx: 0, dy: 273 }), screen).unwrap().len(), 1);
         assert!(records(&ev(PlannedEvent::KeyDown { key: ";".into() }), screen).is_err());
+        let us = |c| (c == ';').then_some(0xBA);
+        assert_eq!(
+            records_with_layout(&ev(PlannedEvent::KeyDown { key: ";".into() }), screen, &us).unwrap(),
+            vec![Record::Key { vk: 0xBA, scan: 0, flags: 0 }]
+        );
     }
 }

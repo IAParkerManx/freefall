@@ -116,7 +116,7 @@ fn the_binaries_runner_finishes_the_demo() {
         .map(|s| s.to_string())
         .collect();
     let a = freefall_client_core::runner::parse_args(&args).unwrap();
-    let out = freefall_client_core::runner::run("freefall-test/0.1", &a, fakes::backends(None).0).unwrap();
+    let out = freefall_client_core::runner::run("freefall-test/0.1", &a, fakes::backends(None).0, false).unwrap();
     assert!(out[0].starts_with("session s_"), "{out:?}");
     assert!(out.iter().any(|l| l.starts_with("say: ")), "{out:?}");
     assert!(!out.iter().any(|l| l.contains("ok=false") || l.contains("timed out")), "{out:?}");

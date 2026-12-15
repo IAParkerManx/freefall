@@ -107,6 +107,12 @@ pub fn plan_capture(scope: &CaptureScope, display_bounds: [f64; 4], windows: &[W
 /// Answers whether a pid is still the same process.
 pub trait ProcessProbe {
     fn start_time(&self, pid: u32) -> Option<u64>;
+    /// The app instance the user named for Private mode (executable name or
+    /// window title), when one with a visible window is running. The name is
+    /// what the user typed; it is resolved locally and never sent anywhere.
+    fn find(&self, _name: &str) -> Option<TargetBinding> {
+        None
+    }
 }
 
 /// Checks every frame before it is sent. In Private mode the first frame from
