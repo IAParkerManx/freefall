@@ -78,7 +78,11 @@ The brain stays Python and ships inside each installer.
 
 ## Help wanted: first tasks
 
-Windows, in order:
+Windows: tasks 1 to 5 are built (see `clients/README.md`), with GDI capture
+in place of Windows.Graphics.Capture for now. Still open: running it on real
+Windows machines, voice, task 6, and moving capture to Windows.Graphics.Capture.
+
+Windows, the original list:
 
 1. Process identity (OpenProcess plus GetProcessTimes) and the top-level
    window list (visible, not cloaked).

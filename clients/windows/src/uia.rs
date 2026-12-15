@@ -89,6 +89,20 @@ pub fn to_ax(e: &UiaElement, start_time: &dyn Fn(u32) -> Option<u64>) -> AxNode 
     }
 }
 
+/// Is `node` (as just read) the element the brain picked from a table? Same
+/// role and names, and a frame within a pixel, as the session checks.
+pub fn same_element(node: &AxNode, el: &freefall_client_core::protocol::AxElement) -> bool {
+    node.role == el.role
+        && node.title == el.title
+        && node.label == el.label
+        && node.placeholder == el.placeholder
+        && node.id == el.id
+        && (node.rect[0] - el.x).abs() <= 1
+        && (node.rect[1] - el.y).abs() <= 1
+        && (node.rect[2] - el.w).abs() <= 1
+        && (node.rect[3] - el.h).abs() <= 1
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -117,6 +131,11 @@ mod tests {
         let names: Vec<_> = table.iter().map(|e| (e.role.as_str(), e.title.clone().unwrap())).collect();
         assert_eq!(names, vec![("field", "User".to_string()), ("button", "OK".to_string())]);
         assert_eq!(role(control::SPLIT_BUTTON), "button");
+        let ok = to_ax(&window.children[2], &start);
+        assert!(same_element(&ok, &table[1]));
+        let mut moved = ok.clone();
+        moved.rect[0] += 5;
+        assert!(!same_element(&moved, &table[1]));
         assert_eq!(role(12345), "group");
     }
 }

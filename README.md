@@ -370,7 +370,7 @@ Report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
 
 **The app says it cannot find its brain.** Run `make app` in the Freefall folder (it records where the brain lives), then click Retry. `make doctor` explains anything else that is missing.
 
-**Windows or Linux?** Not yet. Freefall is macOS 14 or later. Windows is in progress: an experimental, untested Windows CLI exists for contributors, see [issue #63](https://github.com/walidboulanouar/freefall/issues/63).
+**Windows or Linux?** Freefall is built for macOS 14 or later. Windows is in progress: an experimental Windows client (capture, UI Automation, background and drive input, Esc twice) is in `clients/windows`, with a one-command launcher, `scripts/windows/freefall.ps1`. It has not been run on real Windows machines yet; see [clients/README.md](clients/README.md) and [issue #63](https://github.com/walidboulanouar/freefall/issues/63).
 
 ## Roadmap
 
